@@ -1,0 +1,52 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: flashmall-ai
+  datasource:
+    url: jdbc:h2:mem:flashmall_ai;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 3s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] [traceId=%X{traceId:-NONE}] %-5level %logger{30} - %msg%n"
+
+flashmall:
+  redis:
+    enabled: false
+  jwt:
+    secret: ${JWT_SECRET:FlashMallAiSuperSecretSigningKey2026SpringRecruit!}
+    expire-hours: 168
+  seckill:
+    order-expire-minutes: 15
+    rate-limit-qps: 200
+  ai:
+    api-key: ${FLASHMALL_AI_API_KEY:}
+    base-url: ${FLASHMALL_AI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    model: ${FLASHMALL_AI_MODEL:qwen-plus}
+    qdrant-url: ${QDRANT_URL:}
+    tool-timeout-ms: 1500
+    memory-window-turns: 6
+    summary-threshold-turns: 10
